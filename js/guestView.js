@@ -106,7 +106,7 @@ export function initGuestView({ onRsvpSaved } = {}) {
     const message = messageInput?.value.trim() || '';
 
     if (!name) {
-      showToast('Por favor, informe seu nome completo.', '⚠️');
+      showToast('Por favor, informe seu nome e sobrenome.', '⚠️');
       nameInput?.focus();
       return;
     }
