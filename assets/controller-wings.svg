@@ -1,0 +1,17 @@
+<svg viewBox="0 0 220 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Controle de videogame com asinhas e corações">
+  <path d="M58 52 C40 30, 14 28, 10 42 C18 46, 26 46, 26 46 C14 50, 14 62, 24 62 C30 62, 34 60, 34 60 C24 66, 28 76, 40 72 C48 70, 56 64, 60 60 Z" fill="#ffffff" stroke="#5b3270" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M162 52 C180 30, 206 28, 210 42 C202 46, 194 46, 194 46 C206 50, 206 62, 196 62 C190 62, 186 60, 186 60 C196 66, 192 76, 180 72 C172 70, 164 64, 160 60 Z" fill="#ffffff" stroke="#5b3270" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M110 26 C110 20, 100 18, 100 25 C100 30, 110 36, 110 36 C110 36, 120 30, 120 25 C120 18, 110 20, 110 26 Z" fill="#f48fb1" stroke="#5b3270" stroke-width="3"/>
+  <path d="M78 30 C78 26, 71 25, 71 29 C71 33, 78 37, 78 37 C78 37, 85 33, 85 29 C85 25, 78 26, 78 30 Z" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+  <path d="M142 30 C142 26, 135 25, 135 29 C135 33, 142 37, 142 37 C142 37, 149 33, 149 29 C149 25, 142 26, 142 30 Z" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+  <rect x="52" y="42" width="116" height="50" rx="22" fill="#f9c2df" stroke="#5b3270" stroke-width="4"/>
+  <path d="M62 82 C54 96, 68 106, 80 94 L88 86 L132 86 L140 94 C152 106, 166 96, 158 82" fill="#f9c2df" stroke="#5b3270" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="70" y="61" width="22" height="8" rx="2" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+  <rect x="77" y="54" width="8" height="22" rx="2" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+  <rect x="99" y="64" width="8" height="4" rx="2" fill="#5b3270"/>
+  <rect x="113" y="64" width="8" height="4" rx="2" fill="#5b3270"/>
+  <circle cx="140" cy="56" r="5" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+  <circle cx="150" cy="65" r="5" fill="#f48fb1" stroke="#5b3270" stroke-width="2.5"/>
+  <circle cx="130" cy="65" r="5" fill="#ffffff" stroke="#5b3270" stroke-width="2.5"/>
+  <circle cx="140" cy="74" r="5" fill="#d8b4fe" stroke="#5b3270" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chá de Bebê da Andreza • Player 3</title>
+  <meta
+    name="description"
+    content="Confirme sua presença no Chá de Bebê da Andreza! Player 3 está chegando em 13 de Fevereiro de 2027 no Edifício Paradiso, Paiva - PE."
+  >
+  <meta property="og:title" content="Chá de Bebê da Andreza • Player 3">
+  <meta
+    property="og:description"
+    content="Missão especial: Player 3 está chegando! Confirme sua presença, escolha o tamanho da fralda e deixe um recado carinhoso."
+  >
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#fde2f0">
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <!-- Google Fonts: Press Start 2P & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Estilos Modulares -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/sections.css">
+</head>
+<body>
+  <!-- Toast de Notificação -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true">
+    <span id="toast-icon" aria-hidden="true">💖</span>
+    <span id="toast-msg">Mensagem</span>
+  </div>
+
+  <!-- Container Principal -->
+  <main class="page-container">
+    <!-- 1. Cabeçalho Cozy Gamer (Compartilhado) -->
+    <header class="card hero-header">
+      <span class="hero-sparkle hero-sparkle--tl" aria-hidden="true">✦</span>
+      <span class="hero-sparkle hero-sparkle--tr" aria-hidden="true">♥</span>
+      <span class="hero-sparkle hero-sparkle--bl" aria-hidden="true">★</span>
+      <span class="hero-sparkle hero-sparkle--br" aria-hidden="true">✦</span>
+
+      <div class="hero-illustration animate-float">
+        <img
+          src="./assets/controller-wings.svg"
+          alt="Controle de videogame pastel com asinhas e corações"
+          class="hero-controller"
+          width="220"
+          height="110"
+        >
+      </div>
+
+      <span id="header-badge" class="badge badge--pixel">★ MISSÃO ESPECIAL ★</span>
+      <h1 id="header-title" class="hero-title">Chá de Bebê da Andreza</h1>
+      <p id="header-subtitle" class="hero-subtitle">Player 3 está chegando! ♥</p>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- VISUALIZAÇÃO 1: CONVIDADO (PADRÃO)                        -->
+    <!-- ========================================================= -->
+    <div id="view-guest" class="view-stack">
+      <!-- Contagem Regressiva -->
+      <section class="card card--lilac text-center" aria-labelledby="countdown-heading">
+        <h2 id="countdown-heading" class="section-title section-title--centered">
+          <span aria-hidden="true">⏳</span> CONTAGEM REGRESSIVA
+        </h2>
+        <div class="countdown-grid" role="timer" aria-live="off">
+          <div class="countdown-box">
+            <div id="cd-days" class="countdown-value">00</div>
+            <div class="countdown-label">Dias</div>
+          </div>
+          <div class="countdown-box">
+            <div id="cd-hours" class="countdown-value">00</div>
+            <div class="countdown-label">Horas</div>
+          </div>
+          <div class="countdown-box">
+            <div id="cd-mins" class="countdown-value">00</div>
+            <div class="countdown-label">Min</div>
+          </div>
+          <div class="countdown-box">
+            <div id="cd-secs" class="countdown-value">00</div>
+            <div class="countdown-label">Seg</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detalhes do Evento -->
+      <section class="card details-stack" aria-labelledby="details-heading">
+        <h2 id="details-heading" class="section-title">
+          <span aria-hidden="true">📍</span> DETALHES DA FESTA
+        </h2>
+
+        <div class="details-meta-grid">
+          <div class="info-box info-box--pink">
+            <p class="info-label">📅 Data</p>
+            <p id="event-date-label" class="info-value">13 de Fevereiro de 2027 (Sábado)</p>
+          </div>
+          <div class="info-box info-box--lilac">
+            <p class="info-label">⏰ Horário</p>
+            <p id="event-time-label" class="info-value">16:00</p>
+          </div>
+        </div>
+
+        <div class="info-box info-box--white">
+          <p class="info-label">🏰 Local</p>
+          <p id="event-venue-name" class="info-venue">Salão de Festas - Edifício Paradiso</p>
+          <p id="event-address" class="info-address">
+            R. Vitória Régia, 250 - Paiva, Cabo de Santo Agostinho - PE, 54522-170
+          </p>
+
+          <div class="venue-actions">
+            <a
+              id="event-maps-link"
+              href="https://www.google.com/maps/search/?api=1&query=R.+Vit%C3%B3ria+R%C3%A9gia,+250+-+Paiva,+Cabo+de+Santo+Agostinho+-+PE,+54522-170"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-pixel btn-pixel--lilac"
+            >
+              🗺️ Ver no Google Maps
+            </a>
+            <button
+              type="button"
+              id="copy-address-btn"
+              class="btn-pixel btn-pixel--pink"
+            >
+              📋 Copiar Endereço
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formulário RSVP -->
+      <section class="card" aria-labelledby="rsvp-heading">
+        <h2 id="rsvp-heading" class="section-title">
+          <span aria-hidden="true">💌</span> CONFIRME SUA PRESENÇA
+        </h2>
+        <p class="section-subtitle">
+          Preencha os dados abaixo para se juntar à nossa missão!
+        </p>
+
+        <form id="rsvp-form" class="form-stack" novalidate>
+          <!-- Nome Completo -->
+          <div>
+            <label for="guest-name" class="form-label">Nome completo *</label>
+            <input
+              type="text"
+              id="guest-name"
+              name="name"
+              required
+              autocomplete="name"
+              placeholder="Ex.: Maria Silva"
+              class="form-control"
+            >
+          </div>
+
+          <!-- Confirmação -->
+          <fieldset style="border: 0; padding: 0; margin: 0;">
+            <legend class="form-label">Você poderá comparecer? *</legend>
+            <div class="radio-grid">
+              <label class="radio-option radio-option--yes">
+                <input
+                  type="radio"
+                  name="attendance"
+                  value="Sim"
+                  checked
+                  class="sr-only"
+                >
+                <span class="radio-card" style="display: block;">
+                  🎮 Sim, vou nessa missão!
+                </span>
+              </label>
+              <label class="radio-option radio-option--no">
+                <input
+                  type="radio"
+                  name="attendance"
+                  value="Não"
+                  class="sr-only"
+                >
+                <span class="radio-card" style="display: block;">
+                  😢 Não poderei ir
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Campos extras (visíveis quando vai comparecer) -->
+          <div id="attending-details" class="attending-details">
+            <div>
+              <label for="guest-companions" class="form-label">
+                Acompanhantes (adultos + crianças)
+              </label>
+              <select id="guest-companions" name="companions" class="form-control">
+                <option value="0">0 (apenas eu)</option>
+                <option value="1">1 acompanhante</option>
+                <option value="2">2 acompanhantes</option>
+                <option value="3">3 acompanhantes</option>
+                <option value="4">4 acompanhantes</option>
+                <option value="5">5 acompanhantes</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="guest-diaper" class="form-label">
+                Tamanho da fralda escolhida
+              </label>
+              <select id="guest-diaper" name="diaper" class="form-control">
+                <option value="P">Fralda P</option>
+                <option value="M" selected>Fralda M</option>
+                <option value="G">Fralda G</option>
+                <option value="Outro/Ainda não sei">Outro</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mensagem / Recado -->
+          <div>
+            <label for="guest-message" class="form-label">
+              Recado carinhoso para a Andreza ♥ (opcional)
+            </label>
+            <textarea
+              id="guest-message"
+              name="message"
+              rows="3"
+              placeholder="Escreva uma mensagem especial para a Player 3 e a mamãe..."
+              class="form-control"
+            ></textarea>
+          </div>
+
+          <!-- Botão Enviar -->
+          <button type="submit" id="submit-btn" class="btn-pixel btn-pixel--primary">
+            <span>🚀 ENVIAR CONFIRMAÇÃO</span>
+          </button>
+        </form>
+
+        <!-- Tela de Confirmação Amigável -->
+        <div id="rsvp-success" class="rsvp-success hidden animate-fade-in" role="status" aria-live="polite">
+          <div class="rsvp-success__emoji" aria-hidden="true">🎉💖</div>
+          <p class="rsvp-success__title">MISSÃO CONFIRMADA!</p>
+          <p id="rsvp-success-text" class="rsvp-success__text">
+            Muito obrigada por responder! Sua confirmação foi salva com sucesso. Nos vemos lá para celebrar a chegada da <strong>Player 3</strong>!
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VISUALIZAÇÃO 2: PAINEL DA MAMÃE (ACESSO PRIVADO VIA URL)  -->
+    <!-- ========================================================= -->
+    <div id="view-admin" class="view-stack hidden">
+      <!-- Barra Superior do Painel -->
+      <section class="card card--compact admin-topbar" aria-label="Cabeçalho do Painel da Mamãe">
+        <div>
+          <p class="section-title">👑 PAINEL DA MAMÃE</p>
+          <p class="admin-topbar__hint">Acesso privado via URL (?admin=true ou #mamae)</p>
+        </div>
+        <div class="admin-topbar__actions">
+          <button
+            type="button"
+            id="admin-refresh-btn"
+            class="btn-pixel btn-pixel--white btn-pixel--sm"
+          >
+            🔄 Atualizar
+          </button>
+          <a
+            id="admin-responses-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-pixel btn-pixel--lilac btn-pixel--sm hidden"
+          >
+            📊 Planilha
+          </a>
+          <button
+            type="button"
+            id="go-guest-btn"
+            class="btn-pixel btn-pixel--pink btn-pixel--sm"
+          >
+            ← Ver Convite
+          </button>
+        </div>
+      </section>
+
+      <!-- Resumo Numérico -->
+      <section class="stats-grid" aria-label="Resumo de confirmações">
+        <div class="stat-card stat-card--pink">
+          <div id="stat-total-people" class="stat-card__value">0</div>
+          <div class="stat-card__label">Pessoas<br>Confirmadas</div>
+        </div>
+        <div class="stat-card stat-card--lilac">
+          <div id="stat-total-yes" class="stat-card__value">0</div>
+          <div class="stat-card__label">Respostas<br>"Sim"</div>
+        </div>
+        <div class="stat-card stat-card--cream">
+          <div id="stat-total-no" class="stat-card__value">0</div>
+          <div class="stat-card__label">Não<br>Poderão Ir</div>
+        </div>
+      </section>
+
+      <!-- Resumo de Fraldas -->
+      <section class="card" aria-labelledby="diapers-heading">
+        <h3 id="diapers-heading" class="section-title">
+          <span aria-hidden="true">🍼</span> CONTAGEM DE FRALDAS
+        </h3>
+        <div class="diapers-grid">
+          <div class="diaper-box diaper-box--pink">
+            <span class="diaper-box__label">Tam. P</span>
+            <span id="diaper-p" class="diaper-box__count">0</span>
+          </div>
+          <div class="diaper-box diaper-box--lilac">
+            <span class="diaper-box__label">Tam. M</span>
+            <span id="diaper-m" class="diaper-box__count">0</span>
+          </div>
+          <div class="diaper-box diaper-box--pink">
+            <span class="diaper-box__label">Tam. G</span>
+            <span id="diaper-g" class="diaper-box__count">0</span>
+          </div>
+          <div class="diaper-box diaper-box--white">
+            <span class="diaper-box__label">Outro</span>
+            <span id="diaper-other" class="diaper-box__count">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lista de Convidados e Recados com Filtro -->
+      <section class="card" aria-labelledby="guests-heading">
+        <div class="admin-list-header">
+          <h2 id="guests-heading" class="section-title">
+            <span aria-hidden="true">📜</span> LISTA &amp; RECADOS
+          </h2>
+          <span id="sync-badge" class="badge--sync">Conectando...</span>
+        </div>
+
+        <!-- Filtros por Status -->
+        <div class="filter-bar" role="group" aria-label="Filtrar confirmações">
+          <button type="button" data-filter="all" id="filter-all" class="filter-btn is-active">
+            Todos
+          </button>
+          <button type="button" data-filter="Sim" id="filter-Sim" class="filter-btn">
+            Confirmados
+          </button>
+          <button type="button" data-filter="Não" id="filter-Não" class="filter-btn">
+            Recusas
+          </button>
+        </div>
+
+        <div id="guests-list" class="guests-list">
+          <p class="guests-empty">Carregando confirmações...</p>
+        </div>
+
+        <div id="admin-config-notice" class="admin-notice hidden"></div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      Feito com ♥ por <strong>Tay Amorim</strong>
+    </footer>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

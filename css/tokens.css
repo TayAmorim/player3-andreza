@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Design Tokens — Chá de Bebê da Andreza (Player 3)
+   Tema Cozy Gamer Pastel
+   ========================================================================== */
+
+:root {
+  /* Cores da paleta */
+  --color-pastel-pink: #fde2f0;
+  --color-pastel-pink-60: rgba(253, 226, 240, 0.6);
+  --color-soft-pink: #f9c2df;
+  --color-accent-pink: #f48fb1;
+  --color-pastel-lilac: #ece0f8;
+  --color-pastel-lilac-70: rgba(236, 224, 248, 0.7);
+  --color-pastel-lilac-60: rgba(236, 224, 248, 0.6);
+  --color-soft-lilac: #d8b4fe;
+  --color-grid-line: rgba(216, 180, 254, 0.35);
+  --color-deep-purple: #5b3270;
+  --color-deep-purple-90: rgba(91, 50, 112, 0.9);
+  --color-deep-purple-80: rgba(91, 50, 112, 0.8);
+  --color-deep-purple-70: rgba(91, 50, 112, 0.7);
+  --color-deep-purple-40: rgba(91, 50, 112, 0.4);
+  --color-dark-purple: #422254;
+  --color-cream-white: #fffafd;
+  --color-white: #ffffff;
+
+  /* Tipografia */
+  --font-cozy: 'Fredoka', system-ui, -apple-system, sans-serif;
+  --font-pixel: 'Press Start 2P', monospace;
+
+  /* Sombras pixel */
+  --shadow-pixel: 0 4px 0 0 var(--color-deep-purple);
+  --shadow-pixel-sm: 0 2px 0 0 var(--color-deep-purple);
+  --shadow-pixel-pressed: 0 1px 0 0 var(--color-deep-purple);
+  --shadow-toast: 0 10px 25px -5px rgba(66, 34, 84, 0.35);
+
+  /* Bordas e raios */
+  --border-thick: 4px solid var(--color-deep-purple);
+  --border-medium: 2px solid var(--color-deep-purple);
+  --border-thin: 1px solid var(--color-deep-purple);
+
+  --radius-3xl: 1.5rem;
+  --radius-2xl: 1rem;
+  --radius-xl: 0.75rem;
+  --radius-lg: 0.5rem;
+  --radius-full: 9999px;
+
+  /* Espaçamento e layout */
+  --container-max: 42rem;
+  --space-section: 1.5rem;
+
+  /* Transições */
+  --transition-fast: 0.12s ease;
+  --transition-base: 0.2s ease;
+}

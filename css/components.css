@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Components — Cards, Botões Pixel, Badges, Formulários e Toast
+   ========================================================================== */
+
+/* Cards principais */
+.card {
+  background-color: var(--color-cream-white);
+  border: var(--border-thick);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-pixel);
+  padding: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 1.5rem;
+  }
+}
+
+.card--lilac {
+  background-color: var(--color-pastel-lilac);
+}
+
+.card--compact {
+  border-radius: var(--radius-2xl);
+  padding: 1rem;
+}
+
+/* Títulos de seção */
+.section-title {
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-deep-purple);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .section-title {
+    font-size: 0.875rem;
+  }
+}
+
+.section-title--centered {
+  justify-content: center;
+  font-size: 0.625rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 640px) {
+  .section-title--centered {
+    font-size: 0.75rem;
+  }
+}
+
+.section-subtitle {
+  font-size: 0.875rem;
+  color: var(--color-deep-purple-80);
+  margin-top: 0.25rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Botões com estilo pixel tátil */
+.btn-pixel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-xl);
+  border: var(--border-medium);
+  box-shadow: var(--shadow-pixel-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-base);
+}
+
+.btn-pixel:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-pixel-pressed);
+}
+
+.btn-pixel--lilac {
+  background-color: var(--color-soft-lilac);
+  color: var(--color-deep-purple);
+}
+
+.btn-pixel--lilac:hover:not(:disabled) {
+  background-color: var(--color-pastel-lilac);
+}
+
+.btn-pixel--pink {
+  background-color: var(--color-pastel-pink);
+  color: var(--color-deep-purple);
+}
+
+.btn-pixel--pink:hover:not(:disabled) {
+  background-color: var(--color-soft-pink);
+}
+
+.btn-pixel--white {
+  background-color: var(--color-white);
+  color: var(--color-deep-purple);
+}
+
+.btn-pixel--white:hover:not(:disabled) {
+  background-color: var(--color-pastel-lilac);
+}
+
+.btn-pixel--primary {
+  width: 100%;
+  background-color: var(--color-deep-purple);
+  color: var(--color-white);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  padding: 1rem 1.5rem;
+  border-radius: var(--radius-2xl);
+}
+
+@media (min-width: 640px) {
+  .btn-pixel--primary {
+    font-size: 0.875rem;
+  }
+}
+
+.btn-pixel--primary:hover:not(:disabled) {
+  background-color: var(--color-dark-purple);
+}
+
+.btn-pixel--sm {
+  font-size: 0.75rem;
+  padding: 0.5rem 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .btn-pixel--sm {
+    font-size: 0.875rem;
+  }
+}
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: var(--border-thin);
+}
+
+.badge--pixel {
+  background-color: var(--color-pastel-lilac);
+  border: var(--border-medium);
+  color: var(--color-deep-purple);
+  font-family: var(--font-pixel);
+  font-size: 0.5625rem;
+  padding: 0.4rem 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .badge--pixel {
+    font-size: 0.625rem;
+  }
+}
+
+.badge--confirmed {
+  background-color: var(--color-soft-pink);
+  color: var(--color-deep-purple);
+}
+
+.badge--declined {
+  background-color: var(--color-pastel-lilac);
+  color: var(--color-deep-purple-80);
+}
+
+.badge--sync {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background-color: var(--color-pastel-lilac);
+  border: var(--border-thin);
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-full);
+}
+
+.badge--sync-live {
+  background-color: var(--color-soft-pink);
+}
+
+/* Campos de formulário */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.4rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-xl);
+  border: var(--border-medium);
+  background-color: var(--color-white);
+  color: var(--color-deep-purple);
+  transition: box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.form-control::placeholder {
+  color: var(--color-deep-purple-40);
+}
+
+.form-control:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-soft-lilac);
+}
+
+textarea.form-control {
+  resize: none;
+}
+
+/* Opções de rádio estilizadas */
+.radio-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .radio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.radio-option {
+  cursor: pointer;
+  display: block;
+}
+
+.radio-card {
+  padding: 0.875rem;
+  border-radius: var(--radius-xl);
+  border: var(--border-medium);
+  background-color: var(--color-white);
+  text-align: center;
+  font-weight: 600;
+  transition: background-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-fast);
+}
+
+.radio-card:hover {
+  background-color: var(--color-cream-white);
+}
+
+.radio-option input:focus-visible + .radio-card {
+  box-shadow: 0 0 0 3px var(--color-soft-lilac);
+}
+
+.radio-option--yes input:checked + .radio-card {
+  background-color: var(--color-soft-pink);
+  box-shadow: var(--shadow-pixel-sm);
+}
+
+.radio-option--no input:checked + .radio-card {
+  background-color: var(--color-pastel-lilac);
+  box-shadow: var(--shadow-pixel-sm);
+}
+
+/* Toast de notificação */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--color-dark-purple);
+  color: var(--color-white);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-2xl);
+  border: 2px solid var(--color-soft-pink);
+  box-shadow: var(--shadow-toast);
+  font-size: 0.875rem;
+  font-weight: 500;
+  max-width: calc(100vw - 2rem);
+}
+
+@media (min-width: 640px) {
+  .toast {
+    font-size: 1rem;
+  }
+}
