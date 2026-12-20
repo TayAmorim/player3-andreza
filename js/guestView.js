@@ -1,5 +1,12 @@
 import { EVENT_CONFIG } from './config.js';
-import { submitRsvp } from './googleForms.js';
+import { fetchDiaperCounts, submitRsvp } from './googleForms.js';
+import {
+  FALLBACK_DIAPER_VALUE,
+  getDiaperAvailability,
+  getRecommendedDiaper,
+  isDiaperAvailable,
+  normalizeQuotaDiaper,
+} from './diaperQuotas.js';
 import { showToast } from './toast.js';
 
 /**
@@ -37,7 +44,8 @@ async function copyToClipboard(text) {
 }
 
 /**
- * Inicializa a Visão do Convidado: detalhes do evento, copiar endereço e envio do formulário RSVP.
+ * Inicializa a Visão do Convidado: detalhes do evento, copiar endereço,
+ * controle proporcional de fraldas e envio do formulário RSVP.
  * @param {object} [options]
  * @param {() => void} [options.onRsvpSaved] - Callback disparado após salvar uma confirmação.
  */
@@ -72,6 +80,75 @@ export function initGuestView({ onRsvpSaved } = {}) {
   const form = document.getElementById('rsvp-form');
   const attendingDetails = document.getElementById('attending-details');
   const attendanceRadios = form?.querySelectorAll('input[name="attendance"]') ?? [];
+  const diaperSelect = document.getElementById('guest-diaper');
+  const diaperHintEl = document.getElementById('diaper-hint');
+
+  let diaperCounts = { P: 0, M: 0, G: 0 };
+  let userPickedDiaperManually = false;
+
+  diaperSelect?.addEventListener('change', () => {
+    userPickedDiaperManually = true;
+  });
+
+  /**
+   * Atualiza o select de fraldas:
+   * - Desabilita tamanhos que atingiram a meta estipulada (P: 5, M: 12, G: 9)
+   * - Pré-seleciona automaticamente o tamanho recomendado conforme a proporção (20% P, 45% M, 35% G)
+   * @param {{ forceRecommended?: boolean }} [options]
+   */
+  function applyDiaperQuotas({ forceRecommended = false } = {}) {
+    if (!diaperSelect) return;
+
+    const availability = getDiaperAvailability(diaperCounts);
+    const recommended = getRecommendedDiaper(diaperCounts);
+    const fullLabels = [];
+
+    availability.forEach(({ size, label, isFull }) => {
+      const option = diaperSelect.querySelector(`option[value="${size}"]`);
+      if (!option) return;
+
+      option.disabled = isFull;
+      if (isFull) {
+        option.textContent = `${label} (meta atingida ✓)`;
+        fullLabels.push(size);
+      } else if (size === recommended) {
+        option.textContent = `${label} ★ sugerida`;
+      } else {
+        option.textContent = label;
+      }
+    });
+
+    const currentValue = diaperSelect.value;
+    const currentIsStillValid = isDiaperAvailable(currentValue, diaperCounts);
+
+    if (forceRecommended || !userPickedDiaperManually || !currentIsStillValid) {
+      diaperSelect.value = recommended;
+    }
+
+    if (diaperHintEl) {
+      if (recommended === FALLBACK_DIAPER_VALUE) {
+        diaperHintEl.textContent =
+          '💖 Meta de fraldas P, M e G concluída! Você pode escolher "Outro" ou ficar à vontade.';
+      } else {
+        const recEntry = availability.find((item) => item.size === recommended);
+        const fullNote =
+          fullLabels.length > 0
+            ? ` • Tam. ${fullLabels.join(' e ')} já atingiu a meta ✓`
+            : '';
+        diaperHintEl.textContent = `💡 Sugestão para equilibrar o estoque: ${recEntry?.label || `Fralda ${recommended}`}${fullNote}`;
+      }
+    }
+  }
+
+  async function syncDiaperQuotas({ forceRecommended = false } = {}) {
+    const { counts } = await fetchDiaperCounts();
+    diaperCounts = { ...counts };
+    applyDiaperQuotas({ forceRecommended });
+  }
+
+  // Aplica imediatamente com os valores iniciais e sincroniza com a fonte configurada
+  applyDiaperQuotas({ forceRecommended: true });
+  syncDiaperQuotas({ forceRecommended: false });
 
   function syncAttendanceFields() {
     const checked = form?.querySelector('input[name="attendance"]:checked');
@@ -94,7 +171,6 @@ export function initGuestView({ onRsvpSaved } = {}) {
 
     const nameInput = document.getElementById('guest-name');
     const companionsInput = document.getElementById('guest-companions');
-    const diaperInput = document.getElementById('guest-diaper');
     const messageInput = document.getElementById('guest-message');
     const checkedAttendance = form.querySelector('input[name="attendance"]:checked');
 
@@ -102,12 +178,20 @@ export function initGuestView({ onRsvpSaved } = {}) {
     const attendance = checkedAttendance?.value === 'Não' ? 'Não' : 'Sim';
     const companions =
       attendance === 'Sim' ? parseInt(companionsInput?.value || '0', 10) || 0 : 0;
-    const diaper = attendance === 'Sim' ? diaperInput?.value || 'M' : '-';
+    const diaper = attendance === 'Sim' ? diaperSelect?.value || getRecommendedDiaper(diaperCounts) : '-';
     const message = messageInput?.value.trim() || '';
 
     if (!name) {
       showToast('Por favor, informe seu nome e sobrenome.', '⚠️');
       nameInput?.focus();
+      return;
+    }
+
+    if (attendance === 'Sim' && !isDiaperAvailable(diaper, diaperCounts)) {
+      showToast('Esse tamanho de fralda já atingiu a meta! Escolha outro tamanho.', '🍼');
+      userPickedDiaperManually = false;
+      applyDiaperQuotas({ forceRecommended: true });
+      diaperSelect?.focus();
       return;
     }
 
@@ -119,8 +203,17 @@ export function initGuestView({ onRsvpSaved } = {}) {
     try {
       await submitRsvp({ name, attendance, companions, diaper, message });
 
+      if (attendance === 'Sim') {
+        const submittedSize = normalizeQuotaDiaper(diaper);
+        if (submittedSize && Object.prototype.hasOwnProperty.call(diaperCounts, submittedSize)) {
+          diaperCounts[submittedSize] += 1;
+        }
+      }
+
       form.reset();
+      userPickedDiaperManually = false;
       syncAttendanceFields();
+      applyDiaperQuotas({ forceRecommended: true });
 
       if (successText) {
         if (attendance === 'Sim') {

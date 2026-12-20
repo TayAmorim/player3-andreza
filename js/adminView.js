@@ -1,4 +1,4 @@
-import { GOOGLE_FORMS_CONFIG } from './config.js';
+import { DIAPER_QUOTAS, GOOGLE_FORMS_CONFIG } from './config.js';
 import { fetchRsvps } from './googleForms.js';
 import { showToast } from './toast.js';
 
@@ -105,9 +105,9 @@ export function initAdminView() {
     setText('stat-total-people', totalPeople);
     setText('stat-total-yes', totalYes);
     setText('stat-total-no', totalNo);
-    setText('diaper-p', pCount);
-    setText('diaper-m', mCount);
-    setText('diaper-g', gCount);
+    setText('diaper-p', `${pCount}/${DIAPER_QUOTAS.P.limit}`);
+    setText('diaper-m', `${mCount}/${DIAPER_QUOTAS.M.limit}`);
+    setText('diaper-g', `${gCount}/${DIAPER_QUOTAS.G.limit}`);
     setText('diaper-other', otherCount);
 
     if (!listEl) return;

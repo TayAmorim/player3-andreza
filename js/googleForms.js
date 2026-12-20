@@ -333,3 +333,94 @@ export async function fetchRsvps() {
     };
   }
 }
+
+/**
+ * Lê um CSV de resumo contendo apenas contagens de fraldas (ex.: Tamanho,Quantidade -> P,2 / M,5 / G,3).
+ * @param {string} csvText
+ * @returns {{ P: number, M: number, G: number }}
+ */
+function parseSummaryCountsCsv(csvText) {
+  const counts = { P: 0, M: 0, G: 0 };
+  const normalizedInput = String(csvText || '')
+    .replace(/^\uFEFF/, '')
+    .replace(/;/g, ',');
+  const rows = parseCsv(normalizedInput);
+
+  rows.forEach((row) => {
+    const cells = row
+      .map((cell) => String(cell || '').replace(/^\uFEFF/, '').trim())
+      .filter((cell) => cell !== '');
+    if (cells.length < 2) return;
+
+    const rawKey = cells[0]
+      .toUpperCase()
+      .replace(/^FRALDA\s+/, '')
+      .replace(/^TAM(?:ANHO)?\.?\s*/, '');
+    const numericVal = parseInt(cells[1], 10);
+
+    if (
+      (rawKey === 'P' || rawKey === 'M' || rawKey === 'G') &&
+      !Number.isNaN(numericVal) &&
+      numericVal >= 0
+    ) {
+      counts[rawKey] = numericVal;
+    }
+  });
+
+  return counts;
+}
+
+/**
+ * Obtém a contagem atual de fraldas (P, M, G) para controlar o limite e a pré-seleção:
+ * 1. Usa `diaperCountsCsvUrl` (aba Resumo só com números, sem dados pessoais), se configurada.
+ * 2. Caso contrário, usa `sheetCsvUrl` (Planilha completa), se configurada.
+ * 3. Como fallback, calcula a partir do histórico salvo localmente no navegador.
+ * @returns {Promise<{ source: 'summary-csv'|'google-sheets'|'local', counts: { P: number, M: number, G: number } }>}
+ */
+export async function fetchDiaperCounts() {
+  const summaryCsvUrl = String(GOOGLE_FORMS_CONFIG.diaperCountsCsvUrl || '').trim();
+
+  if (summaryCsvUrl) {
+    try {
+      const separator = summaryCsvUrl.includes('?') ? '&' : '?';
+      const response = await fetch(`${summaryCsvUrl}${separator}_t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const csvText = await response.text();
+      return {
+        source: 'summary-csv',
+        counts: parseSummaryCountsCsv(csvText),
+      };
+    } catch (err) {
+      console.error('Erro ao ler resumo de fraldas (CSV):', err);
+    }
+  }
+
+  if (isSheetCsvConfigured()) {
+    const { source, items } = await fetchRsvps();
+    if (source === 'google-sheets') {
+      const counts = { P: 0, M: 0, G: 0 };
+      items.forEach((item) => {
+        if (item.attendance !== 'Sim') return;
+        if (item.diaper === 'P' || item.diaper === 'M' || item.diaper === 'G') {
+          counts[item.diaper] += 1;
+        }
+      });
+      return { source: 'google-sheets', counts };
+    }
+  }
+
+  const localItems = loadLocalRsvps();
+  const localCounts = { P: 0, M: 0, G: 0 };
+  localItems.forEach((item) => {
+    if (item.attendance !== 'Sim') return;
+    if (item.diaper === 'P' || item.diaper === 'M' || item.diaper === 'G') {
+      localCounts[item.diaper] += 1;
+    }
+  });
+
+  return { source: 'local', counts: localCounts };
+}

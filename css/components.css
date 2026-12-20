@@ -226,6 +226,13 @@ textarea.form-control {
   resize: none;
 }
 
+.form-hint {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--color-deep-purple-80);
+}
+
 /* Opções de rádio estilizadas */
 .radio-grid {
   display: grid;
