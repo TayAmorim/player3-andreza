@@ -95,6 +95,19 @@
   }
 }
 
+.hero-cta {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-cta__btn {
+  width: 100%;
+  max-width: 21rem;
+  padding: 0.9rem 1.25rem;
+  line-height: 1.5;
+}
+
 /* 2. Contagem Regressiva */
 .countdown-grid {
   display: grid;
@@ -397,6 +410,10 @@
 }
 
 /* 4. Formulário RSVP */
+.rsvp-section {
+  scroll-margin-top: 1.5rem;
+}
+
 .attending-details {
   display: grid;
   grid-template-columns: 1fr;

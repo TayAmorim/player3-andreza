@@ -75,6 +75,19 @@ export function initGuestView({ onRsvpSaved } = {}) {
     showToast('Evento baixado! Abra o arquivo para salvar na agenda.', '🗓️');
   });
 
+  // Botão Confirmar Presença no topo -> rola suavemente até o formulário RSVP
+  const heroRsvpBtn = document.getElementById('hero-rsvp-btn');
+  const rsvpSection = document.getElementById('confirmar-presenca');
+  heroRsvpBtn?.addEventListener('click', (event) => {
+    if (!rsvpSection) return;
+    event.preventDefault();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    rsvpSection.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  });
+
   // Botão Copiar Endereço
   const copyBtn = document.getElementById('copy-address-btn');
   copyBtn?.addEventListener('click', async () => {

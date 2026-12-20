@@ -20,6 +20,7 @@ export function initRouter({ onEnterAdmin } = {}) {
   const viewAdmin = document.getElementById('view-admin');
   const badge = document.getElementById('header-badge');
   const subtitle = document.getElementById('header-subtitle');
+  const heroCtaWrap = document.getElementById('hero-cta-wrap');
   const goGuestBtn = document.getElementById('go-guest-btn');
 
   function applyRoute() {
@@ -28,12 +29,14 @@ export function initRouter({ onEnterAdmin } = {}) {
     if (admin) {
       viewGuest?.classList.add('hidden');
       viewAdmin?.classList.remove('hidden');
+      heroCtaWrap?.classList.add('hidden');
       if (badge) badge.textContent = '👑 ÁREA DA MAMÃE';
       if (subtitle) subtitle.textContent = 'Acompanhe confirmações, fraldas e recados';
       onEnterAdmin?.();
     } else {
       viewGuest?.classList.remove('hidden');
       viewAdmin?.classList.add('hidden');
+      heroCtaWrap?.classList.remove('hidden');
       if (badge) badge.textContent = '★ MISSÃO ESPECIAL ★';
       if (subtitle) subtitle.textContent = EVENT_CONFIG.subtitle;
     }
