@@ -1,20 +1,59 @@
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /**
- * Inicializa a contagem regressiva até a data do evento.
- * @param {string} targetDateISO - Data ISO com fuso horário (ex.: '2027-02-13T16:30:00-03:00').
+ * Inicializa a contagem regressiva até a data do evento
+ * e atualiza a barra de progresso gestacional da Ficha da Player 3.
+ * @param {string} targetDateISO - Data ISO do Chá de Bebê (ex.: '2027-02-13T15:00:00-03:00').
+ * @param {{ startISO: string, dppISO: string, totalWeeks?: number }} [gestationConfig] - Configuração da gestação.
  * @returns {number} ID do intervalo criado.
  */
-export function initCountdown(targetDateISO) {
+export function initCountdown(targetDateISO, gestationConfig) {
   const daysEl = document.getElementById('cd-days');
   const hoursEl = document.getElementById('cd-hours');
   const minsEl = document.getElementById('cd-mins');
   const secsEl = document.getElementById('cd-secs');
+  const progressFillEl = document.getElementById('p3-progress-fill');
+  const progressLabelEl = document.getElementById('p3-progress-label');
+  const progressPctEl = document.getElementById('p3-progress-pct');
+  const progressBarEl = document.getElementById('p3-progress-bar');
 
   if (!daysEl || !hoursEl || !minsEl || !secsEl) return -1;
 
   const targetTime = new Date(targetDateISO).getTime();
+  const gestationStart = gestationConfig?.startISO
+    ? new Date(gestationConfig.startISO).getTime()
+    : NaN;
+  const gestationDpp = gestationConfig?.dppISO
+    ? new Date(gestationConfig.dppISO).getTime()
+    : NaN;
+  const totalWeeks = Number(gestationConfig?.totalWeeks) || 40;
+
+  function renderGestationProgress(now) {
+    if (!progressFillEl || !progressPctEl) return;
+    if (Number.isNaN(gestationStart) || Number.isNaN(gestationDpp)) return;
+
+    const totalDays = Math.max(1, (gestationDpp - gestationStart) / DAY_MS);
+    const elapsedDays = Math.max(0, (now - gestationStart) / DAY_MS);
+    const currentWeeks = Math.min(totalWeeks, Math.max(1, Math.floor(elapsedDays / 7)));
+    const rawPct = Math.round((elapsedDays / totalDays) * 100);
+    const pct = now >= gestationDpp ? 100 : Math.min(99, Math.max(1, rawPct));
+
+    progressFillEl.style.width = `${pct}%`;
+    progressPctEl.textContent = pct >= 100 ? '100% ★ READY!' : `${pct}%`;
+    if (progressLabelEl) {
+      progressLabelEl.textContent =
+        pct >= 100
+          ? 'Player 3 pronta para nascer! ♥'
+          : `Loading Player 3 • ${currentWeeks} semanas`;
+    }
+    progressBarEl?.setAttribute('aria-valuenow', String(pct));
+  }
 
   function render() {
-    const diff = targetTime - Date.now();
+    const now = Date.now();
+    const diff = targetTime - now;
+
+    renderGestationProgress(now);
 
     if (Number.isNaN(targetTime) || diff <= 0) {
       daysEl.textContent = '00';

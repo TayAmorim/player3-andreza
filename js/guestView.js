@@ -1,4 +1,5 @@
 import { EVENT_CONFIG } from './config.js';
+import { buildGoogleCalendarUrl, downloadIcsFile } from './calendar.js';
 import { fetchDiaperCounts, submitRsvp } from './googleForms.js';
 import {
   getDiaperAvailability,
@@ -44,7 +45,7 @@ async function copyToClipboard(text) {
 
 /**
  * Inicializa a Visão do Convidado: detalhes do evento, copiar endereço,
- * controle proporcional de fraldas e envio do formulário RSVP.
+ * agenda, controle proporcional de fraldas e envio do formulário RSVP.
  * @param {object} [options]
  * @param {() => void} [options.onRsvpSaved] - Callback disparado após salvar uma confirmação.
  */
@@ -56,6 +57,8 @@ export function initGuestView({ onRsvpSaved } = {}) {
   const venueEl = document.getElementById('event-venue-name');
   const addressEl = document.getElementById('event-address');
   const mapsLinkEl = document.getElementById('event-maps-link');
+  const googleCalendarLinkEl = document.getElementById('google-calendar-link');
+  const downloadIcsBtn = document.getElementById('download-ics-btn');
 
   if (titleEl) titleEl.textContent = EVENT_CONFIG.title;
   if (dateEl) dateEl.textContent = EVENT_CONFIG.dateLabel;
@@ -63,6 +66,14 @@ export function initGuestView({ onRsvpSaved } = {}) {
   if (venueEl) venueEl.textContent = EVENT_CONFIG.venueName;
   if (addressEl) addressEl.textContent = EVENT_CONFIG.address;
   if (mapsLinkEl) mapsLinkEl.href = EVENT_CONFIG.mapsUrl;
+  if (googleCalendarLinkEl) {
+    googleCalendarLinkEl.href = buildGoogleCalendarUrl(EVENT_CONFIG);
+  }
+
+  downloadIcsBtn?.addEventListener('click', () => {
+    downloadIcsFile(EVENT_CONFIG);
+    showToast('Evento baixado! Abra o arquivo para salvar na agenda.', '🗓️');
+  });
 
   // Botão Copiar Endereço
   const copyBtn = document.getElementById('copy-address-btn');

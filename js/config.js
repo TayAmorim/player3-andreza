@@ -6,12 +6,26 @@ export const EVENT_CONFIG = {
   title: 'Chá de Bebê da Andreza',
   subtitle: 'Player 3 está chegando! ♥',
   dateISO: '2027-02-13T15:00:00-03:00',
+  durationHours: 4,
   dateLabel: '13 de Fevereiro de 2027 (Sábado)',
   timeLabel: '15:00',
   venueName: 'Salão de Festas - Edifício Paradiso',
   address: 'R. Vitória Régia, 250 - Paiva, Cabo de Santo Agostinho - PE, 54522-170',
+  calendarDescription:
+    'Missão especial: Chá de Bebê da Andreza! Player 3 está chegando! ♥',
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=R.+Vit%C3%B3ria+R%C3%A9gia,+250+-+Paiva,+Cabo+de+Santo+Agostinho+-+PE,+54522-170',
+};
+
+/**
+ * Dados da gestação para a barra de progresso da Ficha da Player 3:
+ * 22 semanas em 20/12/2026 com DPP em 20/04/2027 (40 semanas / 280 dias).
+ */
+export const GESTATION_CONFIG = {
+  startISO: '2026-07-14T00:00:00-03:00',
+  dppISO: '2027-04-20T00:00:00-03:00',
+  dppLabel: '20/04/2027',
+  totalWeeks: 40,
 };
 
 /**
