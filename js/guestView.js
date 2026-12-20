@@ -1,7 +1,6 @@
 import { EVENT_CONFIG } from './config.js';
 import { fetchDiaperCounts, submitRsvp } from './googleForms.js';
 import {
-  FALLBACK_DIAPER_VALUE,
   getDiaperAvailability,
   getRecommendedDiaper,
   isDiaperAvailable,
@@ -81,7 +80,6 @@ export function initGuestView({ onRsvpSaved } = {}) {
   const attendingDetails = document.getElementById('attending-details');
   const attendanceRadios = form?.querySelectorAll('input[name="attendance"]') ?? [];
   const diaperSelect = document.getElementById('guest-diaper');
-  const diaperHintEl = document.getElementById('diaper-hint');
 
   let diaperCounts = { P: 0, M: 0, G: 0 };
   let userPickedDiaperManually = false;
@@ -101,7 +99,6 @@ export function initGuestView({ onRsvpSaved } = {}) {
 
     const availability = getDiaperAvailability(diaperCounts);
     const recommended = getRecommendedDiaper(diaperCounts);
-    const fullLabels = [];
 
     availability.forEach(({ size, label, isFull }) => {
       const option = diaperSelect.querySelector(`option[value="${size}"]`);
@@ -110,7 +107,6 @@ export function initGuestView({ onRsvpSaved } = {}) {
       option.disabled = isFull;
       if (isFull) {
         option.textContent = `${label} (meta atingida ✓)`;
-        fullLabels.push(size);
       } else if (size === recommended) {
         option.textContent = `${label} ★ sugerida`;
       } else {
@@ -123,20 +119,6 @@ export function initGuestView({ onRsvpSaved } = {}) {
 
     if (forceRecommended || !userPickedDiaperManually || !currentIsStillValid) {
       diaperSelect.value = recommended;
-    }
-
-    if (diaperHintEl) {
-      if (recommended === FALLBACK_DIAPER_VALUE) {
-        diaperHintEl.textContent =
-          '💖 Meta de fraldas P, M e G concluída! Você pode escolher "Outro" ou ficar à vontade.';
-      } else {
-        const recEntry = availability.find((item) => item.size === recommended);
-        const fullNote =
-          fullLabels.length > 0
-            ? ` • Tam. ${fullLabels.join(' e ')} já atingiu a meta ✓`
-            : '';
-        diaperHintEl.textContent = `💡 Sugestão para equilibrar o estoque: ${recEntry?.label || `Fralda ${recommended}`}${fullNote}`;
-      }
     }
   }
 
