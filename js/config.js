@@ -89,6 +89,11 @@ export const GOOGLE_FORMS_CONFIG = {
   responsesAdminUrl: '',
 
   /**
+   * Nomes de registros de teste que devem ser desconsiderados da contagem e da listagem.
+   */
+  ignoredNames: ['Tayanna teste'],
+
+  /**
    * Trechos dos títulos das colunas na Planilha Google vinculada ao Forms.
    * Mantém `companions` para contabilizar acompanhantes informados em confirmações anteriores.
    */

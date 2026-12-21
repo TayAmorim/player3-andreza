@@ -71,7 +71,9 @@ export function loadLocalRsvps() {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((item) => !isIgnoredGuestName(item?.name))
+      : [];
   } catch {
     return [];
   }
@@ -158,6 +160,18 @@ function normalizeText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
+}
+
+/**
+ * Verifica se o nome informado está na lista de registros de teste ignorados.
+ * @param {string} name
+ * @returns {boolean}
+ */
+function isIgnoredGuestName(name) {
+  const normalizedName = normalizeText(name);
+  if (!normalizedName) return false;
+  const ignored = GOOGLE_FORMS_CONFIG.ignoredNames || [];
+  return ignored.some((entry) => normalizeText(entry) === normalizedName);
 }
 
 /**
@@ -344,7 +358,7 @@ export async function fetchRsvps() {
     const items = dataRows
       .map((row, index) => {
         const name = (row[idxName] || '').trim();
-        if (!name) return null;
+        if (!name || isIgnoredGuestName(name)) return null;
 
         const attendance = normalizeAttendance(row[idxAttendance]);
         const companionsRaw =
@@ -477,21 +491,12 @@ export async function fetchSummaryMetrics() {
 
 /**
  * Obtém a contagem atual de fraldas (P, M, G) para controlar o limite e a pré-seleção:
- * 1. Usa `diaperCountsCsvUrl` (aba Resumo só com números, sem dados pessoais), se configurada.
- * 2. Caso contrário, usa `sheetCsvUrl` (Planilha completa), se configurada.
+ * 1. Usa `sheetCsvUrl` (Planilha completa, já filtrando registros de teste), se configurada.
+ * 2. Caso contrário, usa `diaperCountsCsvUrl` (aba Resumo só com números), se configurada.
  * 3. Como fallback, calcula a partir do histórico salvo localmente no navegador.
  * @returns {Promise<{ source: 'summary-csv'|'google-sheets'|'local', counts: { P: number, M: number, G: number } }>}
  */
 export async function fetchDiaperCounts() {
-  const summaryResult = await fetchSummaryMetrics();
-  if (summaryResult.source === 'summary-csv') {
-    const { P, M, G } = summaryResult.counts;
-    return {
-      source: 'summary-csv',
-      counts: { P, M, G },
-    };
-  }
-
   if (isSheetCsvConfigured()) {
     const { source, items } = await fetchRsvps();
     if (source === 'google-sheets') {
@@ -504,6 +509,15 @@ export async function fetchDiaperCounts() {
       });
       return { source: 'google-sheets', counts };
     }
+  }
+
+  const summaryResult = await fetchSummaryMetrics();
+  if (summaryResult.source === 'summary-csv') {
+    const { P, M, G } = summaryResult.counts;
+    return {
+      source: 'summary-csv',
+      counts: { P, M, G },
+    };
   }
 
   const localItems = loadLocalRsvps();
