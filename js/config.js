@@ -78,9 +78,10 @@ export const GOOGLE_FORMS_CONFIG = {
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vRCS_DmQHmYjMFmUkeD-9Qysr_7IS0FcLHxgBGkOiU5bLnAYtzvVZj506k8ieHQ7lvgoUeTMZyfGA22/pub?gid=1001&single=true&output=csv',
 
   /**
-   * (Opcional) URL CSV publicada da aba de respostas da Planilha Google vinculada ao Google Forms.
+   * URL CSV publicada da aba de respostas da Planilha Google vinculada ao Google Forms.
    */
-  sheetCsvUrl: '',
+  sheetCsvUrl:
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vRCS_DmQHmYjMFmUkeD-9Qysr_7IS0FcLHxgBGkOiU5bLnAYtzvVZj506k8ieHQ7lvgoUeTMZyfGA22/pub?gid=1869731159&single=true&output=csv',
 
   /**
    * (Opcional) Link direto para a aba de Respostas do Google Forms ou para a Planilha Google.

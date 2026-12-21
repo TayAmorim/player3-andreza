@@ -292,7 +292,12 @@ export function initAdminView() {
     });
   });
 
+  let isRefreshing = false;
+
   async function refresh(showFeedback = false) {
+    if (isRefreshing) return;
+    isRefreshing = true;
+
     if (syncBadgeEl) {
       syncBadgeEl.textContent = 'Atualizando...';
     }
@@ -300,31 +305,41 @@ export function initAdminView() {
       refreshBtn.disabled = true;
     }
 
-    const rsvpResult = await fetchRsvps();
-    rsvpSource = rsvpResult.source;
-    allGuests = rsvpResult.items;
+    try {
+      const rsvpResult = await fetchRsvps();
+      rsvpSource = rsvpResult.source;
+      allGuests = rsvpResult.items;
 
-    if (rsvpSource !== 'google-sheets') {
-      const summaryResult = await fetchSummaryMetrics();
-      summaryMetrics = summaryResult.source === 'summary-csv' ? summaryResult : null;
-    } else {
-      summaryMetrics = null;
-    }
+      if (rsvpSource !== 'google-sheets') {
+        const summaryResult = await fetchSummaryMetrics();
+        summaryMetrics = summaryResult.source === 'summary-csv' ? summaryResult : null;
+      } else {
+        summaryMetrics = null;
+      }
 
-    updateSyncStatus(rsvpSource, Boolean(summaryMetrics));
-    renderGuests();
+      updateSyncStatus(rsvpSource, Boolean(summaryMetrics));
+      renderGuests();
 
-    if (refreshBtn) {
-      refreshBtn.disabled = false;
-    }
-
-    if (showFeedback) {
-      showToast('Painel atualizado!', '🔄');
+      if (showFeedback) {
+        showToast('Painel atualizado!', '🔄');
+      }
+    } finally {
+      isRefreshing = false;
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+      }
     }
   }
 
   refreshBtn?.addEventListener('click', () => {
     refresh(true);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    const viewAdmin = document.getElementById('view-admin');
+    if (document.visibilityState === 'visible' && viewAdmin && !viewAdmin.classList.contains('hidden')) {
+      refresh(false);
+    }
   });
 
   return { refresh };
