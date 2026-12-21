@@ -240,6 +240,11 @@ export function initAdminView() {
         const isYes = item.attendance === 'Sim';
         const comp = Math.max(0, parseInt(item.companions, 10) || 0);
         const compLabel = comp === 1 ? 'acompanhante' : 'acompanhantes';
+        const compNames = Array.isArray(item.companionNames)
+          ? item.companionNames.map((n) => String(n || '').trim()).filter(Boolean)
+          : [];
+        const compNamesText =
+          compNames.length > 0 ? `: ${escapeHtml(compNames.join(', '))}` : '';
         const badgeClass = isYes ? 'badge--confirmed' : 'badge--declined';
         const badgeText = isYes ? '✓ Confirmado' : 'Não poderá ir';
         const safeName = escapeHtml(item.name || 'Convidado(a)');
@@ -257,7 +262,7 @@ export function initAdminView() {
               <div class="guest-card__tags">
                 ${
                   comp > 0
-                    ? `<span class="guest-tag guest-tag--lilac">👥 +${comp} ${compLabel} (total: ${comp + 1})</span>`
+                    ? `<span class="guest-tag guest-tag--lilac">👥 +${comp} ${compLabel}${compNamesText} (total: ${comp + 1})</span>`
                     : ''
                 }
                 <span class="guest-tag guest-tag--pink">🍼 Fralda: ${escapeHtml(item.diaper || 'M')}</span>

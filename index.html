@@ -291,8 +291,19 @@
             </div>
           </fieldset>
 
-          <!-- Campo de fralda (visível quando vai comparecer) -->
+          <!-- Campos extras (visíveis quando vai comparecer) -->
           <div id="attending-details" class="attending-details">
+            <div>
+              <label for="guest-companions" class="form-label">
+                Acompanhantes (adultos + crianças)
+              </label>
+              <select id="guest-companions" name="companions" class="form-control">
+                <option value="0">0 (apenas eu)</option>
+                <option value="1">1 acompanhante</option>
+                <option value="2">2 acompanhantes</option>
+              </select>
+            </div>
+
             <div>
               <label for="guest-diaper" class="form-label">
                 Tamanho da fralda escolhida
@@ -303,6 +314,35 @@
                 <option value="G">Fralda G</option>
                 <option value="Outro/Ainda não sei">Outro</option>
               </select>
+            </div>
+
+            <!-- Nomes dos acompanhantes (visíveis e obrigatórios quando acompanhantes >= 1) -->
+            <div id="companion-names-wrapper" class="companion-names hidden animate-fade-in">
+              <div id="companion-1-field">
+                <label for="companion-name-1" id="companion-label-1" class="form-label">
+                  Nome do acompanhante *
+                </label>
+                <input
+                  type="text"
+                  id="companion-name-1"
+                  name="companionName1"
+                  placeholder="Ex.: João Silva"
+                  class="form-control"
+                >
+              </div>
+
+              <div id="companion-2-field" class="hidden">
+                <label for="companion-name-2" class="form-label">
+                  Nome do 2º acompanhante *
+                </label>
+                <input
+                  type="text"
+                  id="companion-name-2"
+                  name="companionName2"
+                  placeholder="Ex.: Ana Silva"
+                  class="form-control"
+                >
+              </div>
             </div>
           </div>
 

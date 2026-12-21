@@ -156,15 +156,50 @@ export function initGuestView({ onRsvpSaved } = {}) {
   applyDiaperQuotas({ forceRecommended: true });
   syncDiaperQuotas({ forceRecommended: false });
 
-  function syncAttendanceFields() {
+  const companionsSelect = document.getElementById('guest-companions');
+  const companionNamesWrapper = document.getElementById('companion-names-wrapper');
+  const companionLabel1 = document.getElementById('companion-label-1');
+  const companionName1Input = document.getElementById('companion-name-1');
+  const companion2Field = document.getElementById('companion-2-field');
+  const companionName2Input = document.getElementById('companion-name-2');
+
+  function isGuestAttending() {
     const checked = form?.querySelector('input[name="attendance"]:checked');
-    const isAttending = !checked || checked.value === 'Sim';
-    attendingDetails?.classList.toggle('hidden', !isAttending);
+    return !checked || checked.value === 'Sim';
+  }
+
+  function syncCompanionNameFields() {
+    const attending = isGuestAttending();
+    const count = attending ? parseInt(companionsSelect?.value || '0', 10) || 0 : 0;
+    const needFirst = count >= 1;
+    const needSecond = count >= 2;
+
+    companionNamesWrapper?.classList.toggle('hidden', !needFirst);
+    companion2Field?.classList.toggle('hidden', !needSecond);
+
+    if (companionLabel1) {
+      companionLabel1.textContent = needSecond
+        ? 'Nome do 1º acompanhante *'
+        : 'Nome do acompanhante *';
+    }
+    if (companionName1Input) {
+      companionName1Input.required = needFirst;
+    }
+    if (companionName2Input) {
+      companionName2Input.required = needSecond;
+    }
+  }
+
+  function syncAttendanceFields() {
+    const attending = isGuestAttending();
+    attendingDetails?.classList.toggle('hidden', !attending);
+    syncCompanionNameFields();
   }
 
   attendanceRadios.forEach((radio) => {
     radio.addEventListener('change', syncAttendanceFields);
   });
+  companionsSelect?.addEventListener('change', syncCompanionNameFields);
   syncAttendanceFields();
 
   // Envio do Formulário RSVP
@@ -181,6 +216,10 @@ export function initGuestView({ onRsvpSaved } = {}) {
 
     const name = nameInput?.value.trim() || '';
     const attendance = checkedAttendance?.value === 'Não' ? 'Não' : 'Sim';
+    const companions =
+      attendance === 'Sim'
+        ? Math.min(2, Math.max(0, parseInt(companionsSelect?.value || '0', 10) || 0))
+        : 0;
     const diaper = attendance === 'Sim' ? diaperSelect?.value || getRecommendedDiaper(diaperCounts) : '-';
     const message = messageInput?.value.trim() || '';
 
@@ -188,6 +227,32 @@ export function initGuestView({ onRsvpSaved } = {}) {
       showToast('Por favor, informe seu nome e sobrenome.', '⚠️');
       nameInput?.focus();
       return;
+    }
+
+    const companionNames = [];
+    if (attendance === 'Sim' && companions >= 1) {
+      const comp1 = companionName1Input?.value.trim() || '';
+      if (!comp1) {
+        showToast(
+          companions >= 2
+            ? 'Por favor, informe o nome do 1º acompanhante.'
+            : 'Por favor, informe o nome do acompanhante.',
+          '⚠️'
+        );
+        companionName1Input?.focus();
+        return;
+      }
+      companionNames.push(comp1);
+    }
+
+    if (attendance === 'Sim' && companions >= 2) {
+      const comp2 = companionName2Input?.value.trim() || '';
+      if (!comp2) {
+        showToast('Por favor, informe o nome do 2º acompanhante.', '⚠️');
+        companionName2Input?.focus();
+        return;
+      }
+      companionNames.push(comp2);
     }
 
     if (attendance === 'Sim' && !isDiaperAvailable(diaper, diaperCounts)) {
@@ -204,7 +269,7 @@ export function initGuestView({ onRsvpSaved } = {}) {
     }
 
     try {
-      await submitRsvp({ name, attendance, diaper, message });
+      await submitRsvp({ name, attendance, companions, companionNames, diaper, message });
 
       if (attendance === 'Sim') {
         const submittedSize = normalizeQuotaDiaper(diaper);

@@ -65,6 +65,7 @@ export const GOOGLE_FORMS_CONFIG = {
   fields: {
     name: 'entry.1668076398',
     attendance: 'entry.627019097',
+    companions: 'entry.2059717325',
     diaper: 'entry.360420727',
     message: 'entry.881953951',
   },

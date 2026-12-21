@@ -94,20 +94,49 @@ function saveLocalRsvp(item) {
 }
 
 /**
- * Envia uma confirmação RSVP individual para o Google Forms (POST no-cors)
+ * Formata acompanhantes + nomes para gravar no campo de texto "Acompanhantes" do Google Forms.
+ * Ex.: 0 -> "0", 1 + ["João"] -> "1 (João)", 2 + ["João", "Ana"] -> "2 (João, Ana)".
+ * @param {number} companions
+ * @param {string[]} companionNames
+ * @returns {string}
+ */
+function formatCompanionsForForm(companions, companionNames = []) {
+  const count = Math.max(0, parseInt(companions, 10) || 0);
+  if (count === 0) return '0';
+
+  const cleanNames = companionNames
+    .map((n) => String(n || '').trim())
+    .filter(Boolean);
+
+  return cleanNames.length > 0 ? `${count} (${cleanNames.join(', ')})` : String(count);
+}
+
+/**
+ * Envia uma confirmação RSVP para o Google Forms (POST no-cors)
  * e guarda uma cópia local para visualização imediata em modo demonstração.
  * @param {object} payload
  * @param {string} payload.name
  * @param {'Sim'|'Não'} payload.attendance
+ * @param {number} [payload.companions]
+ * @param {string[]} [payload.companionNames]
  * @param {string} payload.diaper
  * @param {string} payload.message
  * @returns {Promise<{ mode: 'google-forms'|'local', item: object }>}
  */
 export async function submitRsvp(payload) {
+  const companions =
+    payload.attendance === 'Sim' ? Math.max(0, parseInt(payload.companions, 10) || 0) : 0;
+  const companionNames =
+    companions > 0 && Array.isArray(payload.companionNames)
+      ? payload.companionNames.map((n) => String(n || '').trim()).filter(Boolean)
+      : [];
+
   const item = {
     id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: payload.name,
     attendance: payload.attendance,
+    companions,
+    companionNames,
     diaper: payload.diaper,
     message: payload.message,
     createdMs: Date.now(),
@@ -123,6 +152,12 @@ export async function submitRsvp(payload) {
 
     if (fields.name) formBody.append(fields.name, item.name);
     if (fields.attendance) formBody.append(fields.attendance, formAttendanceValue);
+    if (fields.companions) {
+      formBody.append(
+        fields.companions,
+        formatCompanionsForForm(item.companions, item.companionNames)
+      );
+    }
     if (fields.diaper && item.attendance === 'Sim' && item.diaper) {
       formBody.append(fields.diaper, item.diaper);
     }
@@ -361,12 +396,20 @@ export async function fetchRsvps() {
         if (!name || isIgnoredGuestName(name)) return null;
 
         const attendance = normalizeAttendance(row[idxAttendance]);
-        const companionsRaw =
-          idxCompanions !== -1 ? parseInt(row[idxCompanions] || '0', 10) : 0;
+        const rawCompanionsCell = idxCompanions !== -1 ? String(row[idxCompanions] || '').trim() : '';
+        const companionsRaw = parseInt(rawCompanionsCell || '0', 10);
         const companions =
           attendance === 'Sim' && !Number.isNaN(companionsRaw) && companionsRaw > 0
             ? companionsRaw
             : 0;
+        const namesMatch = rawCompanionsCell.match(/^\d+\s*\((.+)\)$/);
+        const companionNames =
+          companions > 0 && namesMatch
+            ? namesMatch[1]
+                .split(',')
+                .map((n) => n.trim())
+                .filter(Boolean)
+            : [];
         const diaper = attendance === 'Sim' ? normalizeDiaper(row[idxDiaper]) : '-';
         const message = (row[idxMessage] || '').trim();
         const createdMs = parseTimestamp(row[idxTimestamp]) || index + 1;
@@ -376,6 +419,7 @@ export async function fetchRsvps() {
           name,
           attendance,
           companions,
+          companionNames,
           diaper,
           message,
           createdMs,

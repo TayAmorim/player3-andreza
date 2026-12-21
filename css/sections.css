@@ -420,6 +420,23 @@
   gap: 1rem;
 }
 
+@media (min-width: 640px) {
+  .attending-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.companion-names {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
+  padding: 0.875rem;
+  border-radius: var(--radius-2xl);
+  border: var(--border-medium);
+  background-color: var(--color-pastel-pink-60);
+}
+
 .rsvp-success {
   margin-top: 1.25rem;
   background-color: var(--color-pastel-lilac);
