@@ -176,14 +176,11 @@ export function initGuestView({ onRsvpSaved } = {}) {
     event.preventDefault();
 
     const nameInput = document.getElementById('guest-name');
-    const companionsInput = document.getElementById('guest-companions');
     const messageInput = document.getElementById('guest-message');
     const checkedAttendance = form.querySelector('input[name="attendance"]:checked');
 
     const name = nameInput?.value.trim() || '';
     const attendance = checkedAttendance?.value === 'Não' ? 'Não' : 'Sim';
-    const companions =
-      attendance === 'Sim' ? parseInt(companionsInput?.value || '0', 10) || 0 : 0;
     const diaper = attendance === 'Sim' ? diaperSelect?.value || getRecommendedDiaper(diaperCounts) : '-';
     const message = messageInput?.value.trim() || '';
 
@@ -207,7 +204,7 @@ export function initGuestView({ onRsvpSaved } = {}) {
     }
 
     try {
-      await submitRsvp({ name, attendance, companions, diaper, message });
+      await submitRsvp({ name, attendance, diaper, message });
 
       if (attendance === 'Sim') {
         const submittedSize = normalizeQuotaDiaper(diaper);

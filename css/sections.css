@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sections — Cabeçalho, Contagem Regressiva, Detalhes, RSVP e Painel da Mamãe
+   Sections — Cabeçalho, Contagem Regressiva, Detalhes, RSVP e Painel dos Papais
    ========================================================================== */
 
 /* 1. Cabeçalho */
@@ -420,12 +420,6 @@
   gap: 1rem;
 }
 
-@media (min-width: 640px) {
-  .attending-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .rsvp-success {
   margin-top: 1.25rem;
   background-color: var(--color-pastel-lilac);
@@ -467,7 +461,7 @@
   }
 }
 
-/* 5. Painel da Mamãe */
+/* 5. Painel dos Papais */
 .admin-topbar {
   display: flex;
   flex-wrap: wrap;
@@ -718,6 +712,30 @@
 .admin-notice a {
   font-weight: 700;
   text-decoration: underline;
+}
+
+.admin-csv-form {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .admin-csv-form {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.admin-csv-form .form-control {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.admin-csv-form .btn-pixel {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* Rodapé */

@@ -6,7 +6,7 @@ Convite digital interativo e confirmação de presença (RSVP) para o Chá de Be
 
 - Contagem regressiva em tempo real para o dia da festa
 - Informações do evento com link para o Google Maps e cópia rápida do endereço
-- Formulário de confirmação de presença (RSVP) com acompanhantes, sugestão de fralda e recado carinhoso
+- Formulário de confirmação de presença (RSVP) individual com sugestão de fralda e recado carinhoso
 - Layout responsivo desenvolvido em HTML5, CSS3 modular e JavaScript (ES Modules)
 
 ## Como executar localmente

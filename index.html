@@ -291,19 +291,8 @@
             </div>
           </fieldset>
 
-          <!-- Campos extras (visíveis quando vai comparecer) -->
+          <!-- Campo de fralda (visível quando vai comparecer) -->
           <div id="attending-details" class="attending-details">
-            <div>
-              <label for="guest-companions" class="form-label">
-                Acompanhantes (adultos + crianças)
-              </label>
-              <select id="guest-companions" name="companions" class="form-control">
-                <option value="0">0 (apenas eu)</option>
-                <option value="1">1 acompanhante</option>
-                <option value="2">2 acompanhantes</option>
-              </select>
-            </div>
-
             <div>
               <label for="guest-diaper" class="form-label">
                 Tamanho da fralda escolhida
@@ -349,14 +338,14 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- VISUALIZAÇÃO 2: PAINEL DA MAMÃE (ACESSO PRIVADO VIA URL)  -->
+    <!-- VISUALIZAÇÃO 2: PAINEL DOS PAPAIS (ACESSO PRIVADO VIA URL) -->
     <!-- ========================================================= -->
     <div id="view-admin" class="view-stack hidden">
       <!-- Barra Superior do Painel -->
-      <section class="card card--compact admin-topbar" aria-label="Cabeçalho do Painel da Mamãe">
+      <section class="card card--compact admin-topbar" aria-label="Cabeçalho do Painel dos Papais">
         <div>
-          <p class="section-title">👑 PAINEL DA MAMÃE</p>
-          <p class="admin-topbar__hint">Acesso privado via URL (?admin=true ou #mamae)</p>
+          <p class="section-title">👑 PAINEL DOS PAPAIS</p>
+          <p class="admin-topbar__hint">Acesso privado via URL (#papais ou ?papais=true)</p>
         </div>
         <div class="admin-topbar__actions">
           <button
@@ -392,8 +381,8 @@
           <div class="stat-card__label">Pessoas<br>Confirmadas</div>
         </div>
         <div class="stat-card stat-card--lilac">
-          <div id="stat-total-yes" class="stat-card__value">0</div>
-          <div class="stat-card__label">Respostas<br>"Sim"</div>
+          <div id="stat-total-diapers" class="stat-card__value">0</div>
+          <div class="stat-card__label">Pacotes de<br>Fraldas</div>
         </div>
         <div class="stat-card stat-card--cream">
           <div id="stat-total-no" class="stat-card__value">0</div>

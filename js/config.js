@@ -65,21 +65,20 @@ export const GOOGLE_FORMS_CONFIG = {
   fields: {
     name: 'entry.1668076398',
     attendance: 'entry.627019097',
-    companions: 'entry.2059717325',
     diaper: 'entry.360420727',
     message: 'entry.881953951',
   },
 
   /**
    * (Opcional e seguro para repo público) URL CSV publicada apenas de uma aba "Resumo"
-   * da Planilha Google contendo somente as quantidades de P, M e G (sem nomes/recados).
-   * Formato esperado: Tamanho,Quantidade (ex.: P,2 / M,5 / G,3).
+   * da Planilha Google contendo somente as quantidades (sem nomes/recados).
+   * Formato esperado: Tamanho,Quantidade (ex.: P,2 / M,5 / G,3) e opcionalmente Outro, Pessoas, Sim/Confirmados, Não/Recusas.
    */
   diaperCountsCsvUrl:
     'https://docs.google.com/spreadsheets/d/e/2PACX-1vRCS_DmQHmYjMFmUkeD-9Qysr_7IS0FcLHxgBGkOiU5bLnAYtzvVZj506k8ieHQ7lvgoUeTMZyfGA22/pub?gid=1001&single=true&output=csv',
 
   /**
-   * (Opcional) URL CSV publicada da Planilha Google vinculada ao Google Forms.
+   * (Opcional) URL CSV publicada da aba de respostas da Planilha Google vinculada ao Google Forms.
    */
   sheetCsvUrl: '',
 
@@ -90,6 +89,7 @@ export const GOOGLE_FORMS_CONFIG = {
 
   /**
    * Trechos dos títulos das colunas na Planilha Google vinculada ao Forms.
+   * Mantém `companions` para contabilizar acompanhantes informados em confirmações anteriores.
    */
   sheetColumns: {
     timestamp: 'Carimbo de data/hora',
@@ -102,3 +102,4 @@ export const GOOGLE_FORMS_CONFIG = {
 };
 
 export const LOCAL_STORAGE_KEY = 'player3_andreza_rsvps_v1';
+export const SHEET_CSV_STORAGE_KEY = 'player3_andreza_sheet_csv_url_v1';

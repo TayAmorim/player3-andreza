@@ -1,4 +1,8 @@
-import { GOOGLE_FORMS_CONFIG, LOCAL_STORAGE_KEY } from './config.js';
+import {
+  GOOGLE_FORMS_CONFIG,
+  LOCAL_STORAGE_KEY,
+  SHEET_CSV_STORAGE_KEY,
+} from './config.js';
 
 /**
  * Normaliza a URL do Google Forms para o endpoint `/formResponse`.
@@ -28,8 +32,34 @@ export function isGoogleFormsConfigured() {
   return Boolean(normalizeFormResponseUrl(GOOGLE_FORMS_CONFIG.formResponseUrl));
 }
 
+export function getCustomSheetCsvUrl() {
+  try {
+    return String(window.localStorage.getItem(SHEET_CSV_STORAGE_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveCustomSheetCsvUrl(url) {
+  const trimmed = String(url || '').trim();
+  try {
+    if (trimmed) {
+      window.localStorage.setItem(SHEET_CSV_STORAGE_KEY, trimmed);
+    } else {
+      window.localStorage.removeItem(SHEET_CSV_STORAGE_KEY);
+    }
+  } catch {
+    // Ignora erros de quota/privacidade do localStorage
+  }
+}
+
+export function getEffectiveSheetCsvUrl() {
+  const configured = String(GOOGLE_FORMS_CONFIG.sheetCsvUrl || '').trim();
+  return configured || getCustomSheetCsvUrl();
+}
+
 export function isSheetCsvConfigured() {
-  return Boolean(String(GOOGLE_FORMS_CONFIG.sheetCsvUrl || '').trim());
+  return Boolean(getEffectiveSheetCsvUrl());
 }
 
 /**
@@ -62,12 +92,11 @@ function saveLocalRsvp(item) {
 }
 
 /**
- * Envia uma confirmação RSVP para o Google Forms (POST no-cors)
+ * Envia uma confirmação RSVP individual para o Google Forms (POST no-cors)
  * e guarda uma cópia local para visualização imediata em modo demonstração.
  * @param {object} payload
  * @param {string} payload.name
  * @param {'Sim'|'Não'} payload.attendance
- * @param {number} payload.companions
  * @param {string} payload.diaper
  * @param {string} payload.message
  * @returns {Promise<{ mode: 'google-forms'|'local', item: object }>}
@@ -77,7 +106,6 @@ export async function submitRsvp(payload) {
     id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: payload.name,
     attendance: payload.attendance,
-    companions: payload.companions,
     diaper: payload.diaper,
     message: payload.message,
     createdMs: Date.now(),
@@ -88,10 +116,11 @@ export async function submitRsvp(payload) {
   if (endpoint) {
     const { fields } = GOOGLE_FORMS_CONFIG;
     const formBody = new URLSearchParams();
+    // A opção de múltipla escolha no Google Forms está cadastrada como "Sim" / "Nao" (sem til).
+    const formAttendanceValue = item.attendance === 'Não' ? 'Nao' : 'Sim';
 
     if (fields.name) formBody.append(fields.name, item.name);
-    if (fields.attendance) formBody.append(fields.attendance, item.attendance);
-    if (fields.companions) formBody.append(fields.companions, String(item.companions));
+    if (fields.attendance) formBody.append(fields.attendance, formAttendanceValue);
     if (fields.diaper && item.attendance === 'Sim' && item.diaper) {
       formBody.append(fields.diaper, item.diaper);
     }
@@ -258,12 +287,12 @@ function findColumnIndex(normalizedHeaders, keyword, fallbackIndex) {
 
 /**
  * Busca a lista de confirmações:
- * - Se `sheetCsvUrl` estiver configurada, lê diretamente da Planilha Google publicada em CSV.
+ * - Se `sheetCsvUrl` (em config.js ou salva no Painel dos Papais) estiver configurada, lê da Planilha Google publicada em CSV.
  * - Caso contrário, exibe os registros salvos localmente no navegador.
  * @returns {Promise<{ source: 'google-sheets'|'google-forms-only'|'local'|'error', items: Array<object> }>}
  */
 export async function fetchRsvps() {
-  const csvUrl = String(GOOGLE_FORMS_CONFIG.sheetCsvUrl || '').trim();
+  const csvUrl = getEffectiveSheetCsvUrl();
 
   if (!csvUrl) {
     return {
@@ -292,13 +321,25 @@ export async function fetchRsvps() {
     const [headerRow, ...dataRows] = rows;
     const normalizedHeaders = headerRow.map(normalizeText);
     const cols = GOOGLE_FORMS_CONFIG.sheetColumns;
+    const companionsTarget = normalizeText(cols.companions || 'acompanh');
+    const idxCompanions = companionsTarget
+      ? normalizedHeaders.findIndex((h) => h.includes(companionsTarget))
+      : -1;
+    const hasLegacyCompanionsColumn = idxCompanions !== -1;
 
     const idxTimestamp = findColumnIndex(normalizedHeaders, cols.timestamp, 0);
     const idxName = findColumnIndex(normalizedHeaders, cols.name, 1);
     const idxAttendance = findColumnIndex(normalizedHeaders, cols.attendance, 2);
-    const idxCompanions = findColumnIndex(normalizedHeaders, cols.companions, 3);
-    const idxDiaper = findColumnIndex(normalizedHeaders, cols.diaper, 4);
-    const idxMessage = findColumnIndex(normalizedHeaders, cols.message, 5);
+    const idxDiaper = findColumnIndex(
+      normalizedHeaders,
+      cols.diaper,
+      hasLegacyCompanionsColumn ? 4 : 3
+    );
+    const idxMessage = findColumnIndex(
+      normalizedHeaders,
+      cols.message,
+      hasLegacyCompanionsColumn ? 5 : 4
+    );
 
     const items = dataRows
       .map((row, index) => {
@@ -306,8 +347,12 @@ export async function fetchRsvps() {
         if (!name) return null;
 
         const attendance = normalizeAttendance(row[idxAttendance]);
-        const companionsRaw = parseInt(row[idxCompanions] || '0', 10);
-        const companions = attendance === 'Sim' && !Number.isNaN(companionsRaw) ? companionsRaw : 0;
+        const companionsRaw =
+          idxCompanions !== -1 ? parseInt(row[idxCompanions] || '0', 10) : 0;
+        const companions =
+          attendance === 'Sim' && !Number.isNaN(companionsRaw) && companionsRaw > 0
+            ? companionsRaw
+            : 0;
         const diaper = attendance === 'Sim' ? normalizeDiaper(row[idxDiaper]) : '-';
         const message = (row[idxMessage] || '').trim();
         const createdMs = parseTimestamp(row[idxTimestamp]) || index + 1;
@@ -335,12 +380,14 @@ export async function fetchRsvps() {
 }
 
 /**
- * Lê um CSV de resumo contendo apenas contagens de fraldas (ex.: Tamanho,Quantidade -> P,2 / M,5 / G,3).
+ * Lê um CSV de resumo contendo contagens de fraldas (P, M, G, Outro)
+ * e, opcionalmente, totais de pessoas/confirmações (Pessoas, Confirmados/Sim e Não/Recusas).
  * @param {string} csvText
- * @returns {{ P: number, M: number, G: number }}
+ * @returns {{ counts: { P: number, M: number, G: number, other: number }, totals: { people: number | null, yes: number | null, no: number | null } }}
  */
-function parseSummaryCountsCsv(csvText) {
-  const counts = { P: 0, M: 0, G: 0 };
+function parseSummaryMetricsCsv(csvText) {
+  const counts = { P: 0, M: 0, G: 0, other: 0 };
+  const totals = { people: null, yes: null, no: null };
   const normalizedInput = String(csvText || '')
     .replace(/^\uFEFF/, '')
     .replace(/;/g, ',');
@@ -352,22 +399,80 @@ function parseSummaryCountsCsv(csvText) {
       .filter((cell) => cell !== '');
     if (cells.length < 2) return;
 
+    const numericVal = parseInt(cells[1], 10);
+    if (Number.isNaN(numericVal) || numericVal < 0) return;
+
     const rawKey = cells[0]
       .toUpperCase()
       .replace(/^FRALDA\s+/, '')
       .replace(/^TAM(?:ANHO)?\.?\s*/, '');
-    const numericVal = parseInt(cells[1], 10);
 
-    if (
-      (rawKey === 'P' || rawKey === 'M' || rawKey === 'G') &&
-      !Number.isNaN(numericVal) &&
-      numericVal >= 0
-    ) {
+    if (rawKey === 'P' || rawKey === 'M' || rawKey === 'G') {
       counts[rawKey] = numericVal;
+      return;
+    }
+
+    const normKey = normalizeText(cells[0]);
+    if (normKey === 'outro' || normKey === 'outros' || normKey.includes('outro')) {
+      counts.other = numericVal;
+    } else if (normKey.includes('pessoa')) {
+      totals.people = numericVal;
+    } else if (
+      normKey === 'sim' ||
+      normKey.includes('confirmad') ||
+      normKey.includes('comparec')
+    ) {
+      totals.yes = numericVal;
+    } else if (
+      normKey === 'nao' ||
+      normKey.includes('recusa') ||
+      normKey.includes('nao podera') ||
+      normKey.includes('nao vai')
+    ) {
+      totals.no = numericVal;
     }
   });
 
-  return counts;
+  return { counts, totals };
+}
+
+/**
+ * Busca as métricas resumidas diretamente da aba "Resumo" publicada em CSV (`diaperCountsCsvUrl`).
+ * @returns {Promise<{ source: 'summary-csv'|'none'|'error', counts: { P: number, M: number, G: number, other: number }, totals: { people: number | null, yes: number | null, no: number | null } }>}
+ */
+export async function fetchSummaryMetrics() {
+  const summaryCsvUrl = String(GOOGLE_FORMS_CONFIG.diaperCountsCsvUrl || '').trim();
+  if (!summaryCsvUrl) {
+    return {
+      source: 'none',
+      counts: { P: 0, M: 0, G: 0, other: 0 },
+      totals: { people: null, yes: null, no: null },
+    };
+  }
+
+  try {
+    const separator = summaryCsvUrl.includes('?') ? '&' : '?';
+    const response = await fetch(`${summaryCsvUrl}${separator}_t=${Date.now()}`, {
+      cache: 'no-store',
+    });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const csvText = await response.text();
+    const parsed = parseSummaryMetricsCsv(csvText);
+    return {
+      source: 'summary-csv',
+      counts: parsed.counts,
+      totals: parsed.totals,
+    };
+  } catch (err) {
+    console.error('Erro ao ler resumo da Planilha (CSV):', err);
+    return {
+      source: 'error',
+      counts: { P: 0, M: 0, G: 0, other: 0 },
+      totals: { people: null, yes: null, no: null },
+    };
+  }
 }
 
 /**
@@ -378,25 +483,13 @@ function parseSummaryCountsCsv(csvText) {
  * @returns {Promise<{ source: 'summary-csv'|'google-sheets'|'local', counts: { P: number, M: number, G: number } }>}
  */
 export async function fetchDiaperCounts() {
-  const summaryCsvUrl = String(GOOGLE_FORMS_CONFIG.diaperCountsCsvUrl || '').trim();
-
-  if (summaryCsvUrl) {
-    try {
-      const separator = summaryCsvUrl.includes('?') ? '&' : '?';
-      const response = await fetch(`${summaryCsvUrl}${separator}_t=${Date.now()}`, {
-        cache: 'no-store',
-      });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const csvText = await response.text();
-      return {
-        source: 'summary-csv',
-        counts: parseSummaryCountsCsv(csvText),
-      };
-    } catch (err) {
-      console.error('Erro ao ler resumo de fraldas (CSV):', err);
-    }
+  const summaryResult = await fetchSummaryMetrics();
+  if (summaryResult.source === 'summary-csv') {
+    const { P, M, G } = summaryResult.counts;
+    return {
+      source: 'summary-csv',
+      counts: { P, M, G },
+    };
   }
 
   if (isSheetCsvConfigured()) {

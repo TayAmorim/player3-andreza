@@ -1,18 +1,24 @@
 import { EVENT_CONFIG } from './config.js';
 
 /**
- * Verifica se a URL atual solicita o Painel da Mamãe (?admin=true ou #mamae).
+ * Verifica se a URL atual solicita o Painel dos Papais (#papais, ?papais=true, ?admin=true ou #mamae).
  * @returns {boolean}
  */
 export function isAdminMode() {
   const params = new URLSearchParams(window.location.search);
-  return params.get('admin') === 'true' || window.location.hash.toLowerCase() === '#mamae';
+  const hash = window.location.hash.toLowerCase();
+  return (
+    params.get('papais') === 'true' ||
+    params.get('admin') === 'true' ||
+    hash === '#papais' ||
+    hash === '#mamae'
+  );
 }
 
 /**
- * Inicializa o roteador entre a Visão do Convidado e o Painel da Mamãe.
+ * Inicializa o roteador entre a Visão do Convidado e o Painel dos Papais.
  * @param {object} options
- * @param {() => void} [options.onEnterAdmin] - Callback executado ao entrar no Painel da Mamãe.
+ * @param {() => void} [options.onEnterAdmin] - Callback executado ao entrar no Painel dos Papais.
  * @returns {{ applyRoute: () => void, goToGuestView: () => void }}
  */
 export function initRouter({ onEnterAdmin } = {}) {
@@ -30,7 +36,7 @@ export function initRouter({ onEnterAdmin } = {}) {
       viewGuest?.classList.add('hidden');
       viewAdmin?.classList.remove('hidden');
       heroCtaWrap?.classList.add('hidden');
-      if (badge) badge.textContent = '👑 ÁREA DA MAMÃE';
+      if (badge) badge.textContent = '👑 ÁREA DOS PAPAIS';
       if (subtitle) subtitle.textContent = 'Acompanhe confirmações, fraldas e recados';
       onEnterAdmin?.();
     } else {
